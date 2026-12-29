@@ -1,0 +1,927 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAN COFFEE STAND — Digital Menu • Mandalay</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, Noto Sans Myanmar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: '#1A120E',
+            'espresso-muted': '#3A2E28',
+            terracotta: '#C25333',
+            brass: '#C49247',
+            oat: '#F2EDE7',
+            'oat-light': '#FAF7F2',
+          },
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans Myanmar"', 'Pyidaungsu', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Noto Sans Myanmar"', 'Pyidaungsu', 'sans-serif'],
+          },
+          boxShadow: {
+            'editorial': '0 12px 32px -12px rgba(26, 18, 14, 0.10)',
+            'editorial-hover': '0 18px 40px -14px rgba(26, 18, 14, 0.18)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- QRCode.js CDN for real scannable QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* Subtle architectural hairline grid */
+    .architectural-grid {
+      background-color: #F2EDE7;
+      background-image:
+        linear-gradient(to right, rgba(196, 146, 71, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(196, 146, 71, 0.11) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* Hide scrollbar for category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth modal entrance */
+    .modal-enter {
+      animation: modalFadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalFadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Clean Print Styles — prints ONLY the SAN Table QR Card */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printableQrCard,
+      #printableQrCard * {
+        visibility: visible !important;
+      }
+      #printableQrCard {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+        width: 340px !important;
+        height: fit-content !important;
+        box-shadow: none !important;
+        border: 2px solid #1A120E !important;
+        background: #F2EDE7 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-oat text-espresso font-sans antialiased selection:bg-terracotta selection:text-oat min-h-screen relative overflow-x-hidden">
+
+  <!-- ==================== COMPACT STICKY TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-oat/90 backdrop-blur-md border-b border-espresso/10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+      <!-- Mini SAN Logo Mark -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-oat-light border border-espresso/15 flex items-center justify-center group-hover:border-brass transition-colors">
+          <!-- Mini Moat + Three SVG -->
+          <svg viewBox="0 0 100 100" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SAN Mini Logo">
+            <!-- Four Corner Double-Line L-Brackets with Bridge Arrows -->
+            <path d="M44 10H10V44" stroke="#1A120E" stroke-width="5"/>
+            <path d="M44 19H19V44" stroke="#1A120E" stroke-width="2.5"/>
+            <path d="M56 10H90V44" stroke="#1A120E" stroke-width="5"/>
+            <path d="M56 19H81V44" stroke="#1A120E" stroke-width="2.5"/>
+            <path d="M44 90H10V56" stroke="#1A120E" stroke-width="5"/>
+            <path d="M44 81H19V56" stroke="#1A120E" stroke-width="2.5"/>
+            <path d="M56 90H90V56" stroke="#1A120E" stroke-width="5"/>
+            <path d="M56 81H81V56" stroke="#1A120E" stroke-width="2.5"/>
+            <!-- Chinese Three (三) -->
+            <rect x="34" y="33" width="32" height="5.5" rx="1" fill="#1A120E"/>
+            <rect x="38" y="47.25" width="24" height="5.5" rx="1" fill="#C25333"/>
+            <rect x="30" y="61.5" width="40" height="5.5" rx="1" fill="#1A120E"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <span class="font-display font-bold tracking-[0.22em] text-sm sm:text-base text-espresso block">SAN</span>
+          <span class="text-[9px] tracking-[0.18em] text-espresso/60 uppercase font-medium">Coffee Stand</span>
+        </div>
+      </a>
+
+      <!-- Right Controls: Language Toggle & Discreet QR Button -->
+      <div class="flex items-center gap-2">
+        <!-- EN / မြန်မာ Pill -->
+        <button
+          type="button"
+          onclick="toggleLanguage()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-oat-light border border-espresso/15 hover:border-brass text-xs font-medium transition-all active:scale-95"
+          aria-label="Switch Language"
+        >
+          <span id="langEn" class="text-espresso font-bold">EN</span>
+          <span class="text-espresso/30">/</span>
+          <span id="langMy" class="text-espresso/50">မြန်မာ</span>
+        </button>
+
+        <!-- Discreet QR Code Button -->
+        <button
+          type="button"
+          onclick="openQrModal()"
+          class="w-9 h-9 rounded-full bg-espresso text-oat hover:bg-terracotta flex items-center justify-center transition-colors active:scale-95"
+          title="Table QR Code"
+          aria-label="Open Printable Table QR Code"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm13 0h2v2h-2v-2zm3 0h2v2h-2v-2zm-3 3h2v3h-2v-3zm3 2h2v1h-2v-1zm-6-5h2v2h-2v-2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section id="top" class="relative architectural-grid border-b border-espresso/10 overflow-hidden">
+    <!-- Low-opacity Circular Brand Stamp Watermark in Warm Brass -->
+    <div class="pointer-events-none select-none absolute -right-16 -top-12 sm:right-6 sm:top-4 opacity-[0.09]">
+      <svg viewBox="0 0 200 200" class="w-64 h-64 sm:w-80 sm:h-80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="94" stroke="#C49247" stroke-width="2"/>
+        <circle cx="100" cy="100" r="78" stroke="#C49247" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <path d="M90 60H60V90M110 60H140V90M90 140H60V110M110 140H140V110" stroke="#C49247" stroke-width="4"/>
+        <rect x="82" y="82" width="36" height="6" fill="#C49247"/>
+        <rect x="86" y="97" width="28" height="6" fill="#C49247"/>
+        <rect x="78" y="112" width="44" height="6" fill="#C49247"/>
+      </svg>
+    </div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 text-center flex flex-col items-center">
+      <!-- Digital Menu • Order at Counter Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-oat-light/90 border border-brass/40 text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-espresso mb-7 shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+        <span data-i18n="heroBadge">Digital Menu • Order at Counter</span>
+      </div>
+
+      <!-- Primary SAN Logo Lockup (Mandalay Moat + Chinese Three) -->
+      <div class="relative flex flex-col items-center">
+        <svg viewBox="0 0 140 140" class="w-28 h-28 sm:w-32 sm:h-32 mb-4" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SAN Coffee Stand Primary Logo">
+          <!-- Architectural Hairline Crosshairs -->
+          <line x1="70" y1="2" x2="70" y2="14" stroke="#C49247" stroke-opacity="0.55" stroke-width="1"/>
+          <line x1="70" y1="126" x2="70" y2="138" stroke="#C49247" stroke-opacity="0.55" stroke-width="1"/>
+          <line x1="2" y1="70" x2="14" y2="70" stroke="#C49247" stroke-opacity="0.55" stroke-width="1"/>
+          <line x1="126" y1="70" x2="138" y2="70" stroke="#C49247" stroke-opacity="0.55" stroke-width="1"/>
+
+          <!-- Top-Left Moat Corner (Double Line + Cardinal Bridge Arrows) -->
+          <path d="M60 20H20V60" stroke="#1A120E" stroke-width="3.6" stroke-linecap="square"/>
+          <path d="M60 28H28V60" stroke="#1A120E" stroke-width="2" stroke-linecap="square"/>
+          <path d="M57 16L61 20L57 24" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 57L20 61L24 57" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Top-Right Moat Corner -->
+          <path d="M80 20H120V60" stroke="#1A120E" stroke-width="3.6" stroke-linecap="square"/>
+          <path d="M80 28H112V60" stroke="#1A120E" stroke-width="2" stroke-linecap="square"/>
+          <path d="M83 16L79 20L83 24" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M116 57L120 61L124 57" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Bottom-Left Moat Corner -->
+          <path d="M60 120H20V80" stroke="#1A120E" stroke-width="3.6" stroke-linecap="square"/>
+          <path d="M60 112H28V80" stroke="#1A120E" stroke-width="2" stroke-linecap="square"/>
+          <path d="M57 116L61 120L57 124" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 83L20 79L24 83" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Bottom-Right Moat Corner -->
+          <path d="M80 120H120V80" stroke="#1A120E" stroke-width="3.6" stroke-linecap="square"/>
+          <path d="M80 112H112V80" stroke="#1A120E" stroke-width="2" stroke-linecap="square"/>
+          <path d="M83 116L79 120L83 124" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M116 83L120 79L124 83" stroke="#1A120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Chinese Numeral Three (三) -->
+          <rect x="49" y="49" width="42" height="6" rx="1" fill="#1A120E"/>
+          <rect x="54" y="67" width="32" height="6" rx="1" fill="#C25333"/>
+          <rect x="44" y="85" width="52" height="6" rx="1" fill="#1A120E"/>
+        </svg>
+
+        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.34em] text-espresso pl-[0.34em]">
+          SAN
+        </h1>
+        <p class="font-display text-xs sm:text-sm font-semibold tracking-[0.28em] text-espresso/85 uppercase mt-1 pl-[0.28em]">
+          COFFEE STAND
+        </p>
+        <p class="text-[10px] sm:text-[11px] tracking-[0.2em] text-espresso/55 uppercase mt-2" data-i18n="tagline">
+          FOUNDED BY THREE FRIENDS • MANDALAY
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN MENU SECTION ==================== -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Category Filter Pills -->
+    <div id="categoryTabs" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-7">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Menu Grid (Mobile-first 1-col, 2-col on sm/md+) -->
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- ==================== BARISTA NOTES / CUSTOMIZATIONS CARD ==================== -->
+    <section class="mt-10 sm:mt-12 p-5 sm:p-7 rounded-3xl bg-oat-light border border-espresso/12 shadow-editorial">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-2 h-2 rounded-full bg-brass"></span>
+        <h2 class="font-display font-bold text-sm sm:text-base tracking-wider uppercase text-espresso" data-i18n="baristaNotesTitle">
+          Barista Notes &amp; Customizations
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+        <!-- Milk Swap -->
+        <div class="p-3.5 rounded-2xl bg-oat border border-espresso/8">
+          <div class="text-[11px] uppercase tracking-wider text-espresso/55 font-semibold" data-i18n="milkSwapLabel">Milk Alternative</div>
+          <div class="font-semibold text-espresso mt-1" data-i18n="milkSwapVal">Oat Milk <span class="text-terracotta">+1,000 Ks</span></div>
+        </div>
+
+        <!-- Extra Shot -->
+        <div class="p-3.5 rounded-2xl bg-oat border border-espresso/8">
+          <div class="text-[11px] uppercase tracking-wider text-espresso/55 font-semibold" data-i18n="extraShotLabel">Espresso Boost</div>
+          <div class="font-semibold text-espresso mt-1" data-i18n="extraShotVal">Extra Shot <span class="text-terracotta">+1,500 Ks</span></div>
+        </div>
+
+        <!-- Sweetness Levels -->
+        <div class="p-3.5 rounded-2xl bg-oat border border-espresso/8">
+          <div class="text-[11px] uppercase tracking-wider text-espresso/55 font-semibold" data-i18n="sweetnessLabel">Sweetness Levels</div>
+          <div class="font-semibold text-espresso mt-1">0% &nbsp;•&nbsp; 25% &nbsp;•&nbsp; 50% &nbsp;•&nbsp; 100%</div>
+        </div>
+      </div>
+
+      <p class="text-xs text-espresso/60 mt-4 pt-3.5 border-t border-espresso/10 flex items-center gap-2">
+        <svg class="w-4 h-4 text-brass shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span data-i18n="counterNotice">Please let our barista know your drink, sweetness, and milk preference when ordering at the counter.</span>
+      </p>
+    </section>
+  </main>
+
+  <!-- ==================== CLEAN FOOTER ==================== -->
+  <footer class="border-t border-espresso/10 bg-oat-light/70 mt-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 flex flex-col items-center text-center">
+      <!-- Circular Secondary Brand Badge SVG -->
+      <svg viewBox="0 0 120 120" class="w-20 h-20 mb-4" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SAN Secondary Brand Badge">
+        <circle cx="60" cy="60" r="56" stroke="#1A120E" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="46" stroke="#C49247" stroke-width="1" stroke-dasharray="3 3"/>
+        <defs>
+          <path id="footerTopArc" d="M 18,60 A 42,42 0 1,1 102,60" />
+          <path id="footerBottomArc" d="M 102,60 A 42,42 0 1,1 18,60" />
+        </defs>
+        <text fill="#1A120E" font-size="8.2" font-weight="700" letter-spacing="2.2" font-family="Space Grotesk, sans-serif">
+          <textPath href="#footerTopArc" startOffset="50%" text-anchor="middle">SAN COFFEE STAND</textPath>
+        </text>
+        <text fill="#C49247" font-size="7.2" font-weight="600" letter-spacing="1.6" font-family="Space Grotesk, sans-serif">
+          <textPath href="#footerBottomArc" startOffset="50%" text-anchor="middle">THREE FRIENDS • MDY</textPath>
+        </text>
+        <!-- Mini Moat + Three -->
+        <path d="M55 38H38V55M65 38H82V55M55 82H38V65M65 82H82V65" stroke="#1A120E" stroke-width="2.5"/>
+        <rect x="49" y="49" width="22" height="3.5" fill="#1A120E"/>
+        <rect x="51" y="58.25" width="18" height="3.5" fill="#C25333"/>
+        <rect x="47" y="67.5" width="26" height="3.5" fill="#1A120E"/>
+      </svg>
+
+      <p class="font-display font-bold tracking-[0.18em] text-xs uppercase text-espresso" data-i18n="tagline">
+        FOUNDED BY THREE FRIENDS • MANDALAY
+      </p>
+      <p class="text-xs text-espresso/60 mt-1.5" data-i18n="openingHours">
+        Open Daily • 7:30 AM – 8:00 PM • Mandalay
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== DRINK DETAIL MODAL (READ-ONLY) ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso/65 backdrop-blur-sm p-0 sm:p-4" onclick="closeDetailModal(event)">
+    <div class="bg-oat-light text-espresso w-full sm:max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col modal-enter" onclick="event.stopPropagation()">
+      <!-- Larger Photo Header -->
+      <div class="relative aspect-[4/3] w-full bg-espresso overflow-hidden shrink-0">
+        <div id="detailPhotoWrap" class="w-full h-full"></div>
+        <!-- Close Button -->
+        <button
+          type="button"
+          onclick="closeDetailModal()"
+          class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-oat/90 backdrop-blur-sm text-espresso hover:bg-oat flex items-center justify-center shadow-md transition-transform active:scale-95"
+          aria-label="Close"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+        <!-- Badge Overlay -->
+        <div id="detailBadges" class="absolute bottom-3 left-3.5 flex items-center gap-1.5"></div>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="detailName" class="font-display font-bold text-xl sm:text-2xl text-espresso leading-tight"></h3>
+            <p id="detailTemp" class="text-xs font-semibold uppercase tracking-wider text-brass mt-1"></p>
+          </div>
+          <span id="detailPrice" class="font-display font-bold text-lg sm:text-xl text-terracotta shrink-0"></span>
+        </div>
+
+        <p id="detailDesc" class="text-sm text-espresso/80 leading-relaxed"></p>
+
+        <!-- Tasting Notes -->
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-espresso/55 mb-2" data-i18n="tastingNotesLabel">Tasting Notes</div>
+          <div id="detailNotes" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Visual Flavor Profile Meters -->
+        <div class="p-4 rounded-2xl bg-oat border border-espresso/10 space-y-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-espresso/60" data-i18n="flavorProfileLabel">Flavor Profile</div>
+          <div id="detailMeters" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Counter Info Note (Read-Only) -->
+        <div class="p-3.5 rounded-2xl bg-espresso text-oat text-xs leading-relaxed flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-brass mt-1.5 shrink-0"></span>
+          <span data-i18n="modalCounterNote">Please let our barista know your sweetness &amp; milk preference at the counter.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE TABLE QR MODAL ==================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/75 backdrop-blur-sm p-4" onclick="closeQrModal(event)">
+    <div class="bg-oat-light text-espresso w-full max-w-md max-h-[92vh] rounded-3xl shadow-2xl overflow-y-auto p-5 sm:p-6 modal-enter" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-lg text-espresso" data-i18n="qrModalTitle">Table QR Code</h3>
+          <p class="text-xs text-espresso/60" data-i18n="qrModalSub">Scan to view SAN Coffee Stand digital menu</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeQrModal()"
+          class="w-8 h-8 rounded-full bg-espresso/10 hover:bg-espresso/15 flex items-center justify-center"
+          aria-label="Close QR Modal"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Printable SAN Table QR Card -->
+      <div id="printableQrCard" class="p-6 rounded-3xl bg-oat border-2 border-espresso text-center flex flex-col items-center">
+        <!-- Mini Logo -->
+        <svg viewBox="0 0 100 100" class="w-11 h-11 mb-2" fill="none">
+          <path d="M44 10H10V44M56 10H90V44M44 90H10V56M56 90H90V56" stroke="#1A120E" stroke-width="5"/>
+          <rect x="34" y="33" width="32" height="5.5" fill="#1A120E"/>
+          <rect x="38" y="47.25" width="24" height="5.5" fill="#C25333"/>
+          <rect x="30" y="61.5" width="40" height="5.5" fill="#1A120E"/>
+        </svg>
+        <div class="font-display font-bold tracking-[0.28em] text-lg text-espresso pl-[0.28em]">SAN</div>
+        <div class="text-[10px] tracking-[0.22em] text-espresso/75 uppercase font-semibold mb-4">COFFEE STAND • MANDALAY</div>
+
+        <!-- Real Scannable QR Container -->
+        <div class="p-3.5 rounded-2xl bg-white border border-espresso/15 shadow-sm inline-flex items-center justify-center">
+          <div id="qrcodeContainer" class="w-[176px] h-[176px] flex items-center justify-center"></div>
+        </div>
+
+        <p class="font-display font-semibold text-xs uppercase tracking-[0.18em] text-terracotta mt-4">
+          Scan for Digital Menu
+        </p>
+        <p class="text-[11px] text-espresso/60 mt-1">Founded by Three Friends</p>
+      </div>
+
+      <!-- URL Input to Regenerate QR for Hosted Link -->
+      <div class="mt-4 space-y-2">
+        <label for="qrUrlInput" class="block text-[11px] font-semibold uppercase tracking-wider text-espresso/65" data-i18n="qrUrlLabel">
+          Menu URL (Paste your Netlify / GitHub Pages link)
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="qrUrlInput"
+            type="url"
+            oninput="generateQRCode(this.value)"
+            placeholder="https://san-coffee-stand.netlify.app"
+            class="flex-1 px-3.5 py-2 rounded-xl bg-oat border border-espresso/15 focus:border-terracotta focus:outline-none text-xs text-espresso"
+          />
+        </div>
+      </div>
+
+      <!-- Print / Save QR Card Button -->
+      <button
+        type="button"
+        onclick="window.print()"
+        class="mt-4 w-full py-3 rounded-2xl bg-espresso hover:bg-terracotta text-oat font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+        </svg>
+        <span data-i18n="printQrBtn">Print / Save QR Card</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* ---------- 1. BILINGUAL TRANSLATIONS (EN & MYANMAR) ---------- */
+    const I18N = {
+      en: {
+        heroBadge: 'Digital Menu • Order at Counter',
+        tagline: 'FOUNDED BY THREE FRIENDS • MANDALAY',
+        openingHours: 'Open Daily • 7:30 AM – 8:00 PM • Mandalay',
+        catAll: 'All (5)',
+        catSignature: 'Signature',
+        catBlack: 'Black',
+        catMilk: 'Milk',
+        baristaNotesTitle: 'Barista Notes & Customizations',
+        milkSwapLabel: 'Milk Alternative',
+        milkSwapVal: 'Oat Milk +1,000 Ks',
+        extraShotLabel: 'Espresso Boost',
+        extraShotVal: 'Extra Shot +1,500 Ks',
+        sweetnessLabel: 'Sweetness Levels',
+        counterNotice: 'Please let our barista know your drink, sweetness, and milk preference when ordering at the counter.',
+        tastingNotesLabel: 'Tasting Notes',
+        flavorProfileLabel: 'Flavor Profile',
+        meterRoast: 'Roast Intensity',
+        meterSweet: 'Sweetness',
+        meterCream: 'Creaminess',
+        modalCounterNote: 'Please let our barista know your sweetness & milk preference at the counter.',
+        qrModalTitle: 'Table QR Code',
+        qrModalSub: 'Scan to view SAN Coffee Stand digital menu',
+        qrUrlLabel: 'Menu URL (Paste your Netlify / GitHub Pages link)',
+        printQrBtn: 'Print / Save QR Card',
+        tapDetails: 'Tap for tasting notes',
+      },
+      my: {
+        heroBadge: 'ဒစ်ဂျစ်တယ် မီနူး • ကောင်တာတွင် မှာယူပါ',
+        tagline: 'သူငယ်ချင်းသုံးဦး တည်ထောင်သည် • မန္တလေး',
+        openingHours: 'နေ့စဉ် ဖွင့်ချိန် • မနက် ၇:၃၀ – ည ၈:၀၀ • မန္တလေး',
+        catAll: 'အားလုံး (၅)',
+        catSignature: 'Signature',
+        catBlack: 'Black ကော်ဖီ',
+        catMilk: 'နို့ကော်ဖီ',
+        baristaNotesTitle: 'Barista မှတ်ချက်နှင့် စိတ်ကြိုက်ရွေးချယ်မှုများ',
+        milkSwapLabel: 'နို့အစားထိုး',
+        milkSwapVal: 'Oat Milk +၁,၀၀၀ ကျပ်',
+        extraShotLabel: 'ကော်ဖီအပြင်းထပ်ထည့်ရန်',
+        extraShotVal: 'Extra Shot +၁,၅၀၀ ကျပ်',
+        sweetnessLabel: 'အချိုအဆင့်များ',
+        counterNotice: 'ကောင်တာတွင် မှာယူသည့်အခါ သင်ကြိုက်နှစ်သက်သော အချိုအဆင့်နှင့် နို့အမျိုးအစားကို Barista အား ပြောပြပေးပါ။',
+        tastingNotesLabel: 'အရသာ မှတ်ချက်များ',
+        flavorProfileLabel: 'အရသာ အချိုးအစား',
+        meterRoast: 'ကော်ဖီအပြင်းအား',
+        meterSweet: 'အချိုဓာတ်',
+        meterCream: 'နို့အနှစ်အရသာ',
+        modalCounterNote: 'ကောင်တာတွင် မှာယူသည့်အခါ အချိုအဆင့်နှင့် နို့အမျိုးအစားကို Barista အား ပြောပြပေးပါ။',
+        qrModalTitle: 'စားပွဲတင် QR Code',
+        qrModalSub: 'SAN Coffee Stand မီနူးကြည့်ရန် Scan ဖတ်ပါ',
+        qrUrlLabel: 'Menu Link (Netlify / GitHub Pages Link ထည့်ပါ)',
+        printQrBtn: 'QR Card Print ထုတ်မည် / သိမ်းမည်',
+        tapDetails: 'အသေးစိတ်ကြည့်ရန် နှိပ်ပါ',
+      },
+    };
+
+    /* ---------- 2. EXACT 5 MENU ITEMS WITH VERIFIED UNSPLASH PHOTOS ---------- */
+    const DRINKS = [
+      {
+        id: 'orange-espresso',
+        category: 'signature',
+        name: 'Orange Espresso',
+        price: 5500,
+        badge: { en: 'Signature', my: 'Signature' },
+        temp: { en: 'Iced Only', my: 'အအေးသီးသန့်' },
+        desc: {
+          en: 'Double-shot espresso layered over chilled fresh orange juice with aromatic orange peel.',
+          my: 'လတ်ဆတ်တဲ့ လိမ္မော်ရည်အေးအေးပေါ်မှာ Double-shot Espresso နဲ့ လိမ္မော်ခွံရနံ့လေး အလွှာလိုက် ဖျော်စပ်ထားပါတယ်။',
+        },
+        notes: {
+          en: ['Bright Citrus', 'Rich Espresso', 'Refreshing'],
+          my: ['လိမ္မော်ချဉ်ချို', 'ကော်ဖီအနှစ်', 'လန်းဆန်း'],
+        },
+        profile: { roast: 75, sweet: 65, cream: 10 },
+        image: 'https://images.unsplash.com/photo-1595434091143-b375ced5fe5c?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'americano',
+        category: 'black',
+        name: 'Americano',
+        price: 4000,
+        badge: { en: 'Classic', my: 'Classic' },
+        temp: { en: 'Hot / Iced', my: 'အပူ / အအေး' },
+        desc: {
+          en: 'Crisp, full-bodied espresso lengthened with filtered water.',
+          my: 'ပြင်းရှရှ Espresso အနှစ်ကို ရေသန့်ဖြင့် အချိုးကျ ဖျော်စပ်ထားသော ကြည်လင်သည့် ကော်ဖီအရသာ။',
+        },
+        notes: {
+          en: ['Dark Cocoa', 'Clean Finish', 'Bold'],
+          my: ['ကိုကိုးခါးသက်', 'ကြည်လင်', 'ပြင်းရှ'],
+        },
+        profile: { roast: 90, sweet: 15, cream: 5 },
+        image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'latte',
+        category: 'milk',
+        name: 'Latte',
+        price: 5000,
+        badge: { en: 'Classic', my: 'Classic' },
+        temp: { en: 'Hot / Iced', my: 'အပူ / အအေး' },
+        desc: {
+          en: 'Velvety micro-foamed milk harmonized with our house espresso.',
+          my: 'နူးညံ့တဲ့ နို့အမြှုပ်လေးနဲ့ ဆိုင်ရဲ့ House Espresso ကို ညီညွတ်မျှတအောင် ပေါင်းစပ်ထားပါတယ်။',
+        },
+        notes: {
+          en: ['Creamy', 'Nutty', 'Smooth'],
+          my: ['နို့အနှစ်', 'အစေ့အဆန်ရနံ့', 'ချောမွေ့'],
+        },
+        profile: { roast: 60, sweet: 45, cream: 85 },
+        image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'cappuccino',
+        category: 'milk',
+        name: 'Cappuccino',
+        price: 5000,
+        badge: { en: 'Classic', my: 'Classic' },
+        temp: { en: 'Hot / Iced', my: 'အပူ / အအေး' },
+        desc: {
+          en: 'Classic equal balance of bold espresso, steamed milk, and thick silky foam.',
+          my: 'Espresso အပြင်း၊ နို့ပူနဲ့ ထူထဲနူးညံ့တဲ့ နို့အမြှုပ်တို့ကို အချိုးညီညီ ဖျော်စပ်ထားပါတယ်။',
+        },
+        notes: {
+          en: ['Roasted', 'Velvety', 'Rich'],
+          my: ['ကော်ဖီလှော်ရနံ့', 'အမြှုပ်နူးညံ့', 'ပြည့်ဝ'],
+        },
+        profile: { roast: 75, sweet: 35, cream: 75 },
+        image: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'mocha',
+        category: 'milk',
+        name: 'Mocha',
+        price: 5500,
+        badge: { en: 'Classic', my: 'Classic' },
+        temp: { en: 'Hot / Iced', my: 'အပူ / အအေး' },
+        desc: {
+          en: 'House espresso melted with dark Belgian-style chocolate and creamy milk.',
+          my: 'House Espresso ကို ဘယ်လ်ဂျီယံစတိုင် Dark Chocolate နဲ့ နို့စိမ့်စိမ့်လေး ရောစပ်ထားပါတယ်။',
+        },
+        notes: {
+          en: ['Dark Chocolate', 'Sweet', 'Indulgent'],
+          my: ['ချောကလက်ခါးချို', 'ချိုမြိန်', 'စိမ့်'],
+        },
+        profile: { roast: 65, sweet: 80, cream: 80 },
+        image: 'https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?auto=format&fit=crop&w=900&q=80',
+      },
+    ];
+
+    /* ---------- 3. BESPOKE ARTISTIC SVG FALLBACKS (ZERO BROKEN IMAGES) ---------- */
+    function getFallbackSVG(drinkId) {
+      const svgs = {
+        'orange-espresso': `
+          <svg viewBox="0 0 400 300" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#1A120E"/>
+            <circle cx="200" cy="150" r="110" fill="#C49247" fill-opacity="0.12"/>
+            <!-- Glass -->
+            <rect x="145" y="55" width="110" height="190" rx="14" fill="#2A1F19" stroke="#F2EDE7" stroke-width="3"/>
+            <!-- Orange Juice Layer -->
+            <path d="M148 145H252V232C252 238 247 242 241 242H159C153 242 148 238 148 232V145Z" fill="#E07A38"/>
+            <!-- Espresso Top Layer -->
+            <rect x="148" y="92" width="104" height="53" fill="#2B1810"/>
+            <!-- Orange Slice Garnish -->
+            <circle cx="222" cy="95" r="24" fill="#C25333" stroke="#F2EDE7" stroke-width="2.5"/>
+            <circle cx="222" cy="95" r="17" fill="#F29E4C"/>
+            <!-- Ice Cubes -->
+            <rect x="165" y="108" width="22" height="22" rx="4" fill="#F2EDE7" fill-opacity="0.35" transform="rotate(-8 165 108)"/>
+            <rect x="195" y="122" width="20" height="20" rx="4" fill="#F2EDE7" fill-opacity="0.28" transform="rotate(12 195 122)"/>
+          </svg>`,
+        'americano': `
+          <svg viewBox="0 0 400 300" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#1A120E"/>
+            <circle cx="200" cy="155" r="105" fill="#C25333" fill-opacity="0.1"/>
+            <!-- Ceramic Cup -->
+            <path d="M130 95H255V185C255 215 230 238 192.5 238C155 238 130 215 130 185V95Z" fill="#261B15" stroke="#F2EDE7" stroke-width="3.5"/>
+            <path d="M255 118H274C286 118 294 127 294 139C294 151 286 160 274 160H255" stroke="#F2EDE7" stroke-width="3.5" fill="none"/>
+            <!-- Crema -->
+            <ellipse cx="192.5" cy="108" rx="56" ry="10" fill="#C49247"/>
+            <!-- Steam -->
+            <path d="M172 75C172 62 182 58 182 46M202 75C202 62 212 58 212 46" stroke="#C49247" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+        'latte': `
+          <svg viewBox="0 0 400 300" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#231914"/>
+            <!-- Top-down Latte Art Cup -->
+            <circle cx="200" cy="150" r="96" fill="#F2EDE7" stroke="#C49247" stroke-width="3"/>
+            <circle cx="200" cy="150" r="82" fill="#8C583A"/>
+            <!-- Rosetta Heart -->
+            <path d="M200 192C200 192 152 162 152 132C152 115 166 105 180 105C190 105 197 111 200 118C203 111 210 105 220 105C234 105 248 115 248 132C248 162 200 192 200 192Z" fill="#F2EDE7" fill-opacity="0.92"/>
+            <path d="M200 120V182" stroke="#8C583A" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        'cappuccino': `
+          <svg viewBox="0 0 400 300" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#1A120E"/>
+            <!-- Saucer -->
+            <ellipse cx="200" cy="235" rx="95" ry="14" fill="#C49247" fill-opacity="0.35"/>
+            <!-- Cup -->
+            <path d="M135 110H265V175C265 208 236 232 200 232C164 232 135 208 135 175V110Z" fill="#F2EDE7"/>
+            <path d="M265 130H282C292 130 299 138 299 148C299 158 292 166 282 166H265" stroke="#F2EDE7" stroke-width="4" fill="none"/>
+            <!-- Thick Foam Dome -->
+            <path d="M135 110C135 82 165 70 200 70C235 70 265 82 265 110Z" fill="#FAF7F2"/>
+            <!-- Cocoa Dusting -->
+            <circle cx="190" cy="90" r="2.5" fill="#C25333"/><circle cx="206" cy="86" r="2" fill="#1A120E"/><circle cx="215" cy="95" r="2.5" fill="#C25333"/><circle cx="182" cy="98" r="2" fill="#1A120E"/>
+          </svg>`,
+        'mocha': `
+          <svg viewBox="0 0 400 300" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#1A120E"/>
+            <rect x="145" y="60" width="110" height="182" rx="14" fill="#3B2318" stroke="#C49247" stroke-width="3"/>
+            <!-- Chocolate Swirl Layer -->
+            <path d="M148 165H252V230C252 236 247 240 241 240H159C153 240 148 236 148 230V165Z" fill="#23120B"/>
+            <!-- Creamy Milk + Espresso -->
+            <rect x="148" y="102" width="104" height="63" fill="#6E4432"/>
+            <!-- Foam Top -->
+            <rect x="148" y="75" width="104" height="27" fill="#F2EDE7"/>
+            <!-- Chocolate Drizzle -->
+            <path d="M160 88Q180 78 200 88T240 88" stroke="#C25333" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>`,
+      };
+      return svgs[drinkId] || svgs.latte;
+    }
+
+    function handleImageError(imgEl, drinkId) {
+      const parent = imgEl.parentElement;
+      if (parent) {
+        parent.innerHTML = getFallbackSVG(drinkId);
+      }
+    }
+
+    /* ---------- 4. APP STATE ---------- */
+    let lang = 'en';
+    let activeCategory = 'all';
+
+    function formatKs(amount) {
+      return Number(amount).toLocaleString('en-US') + ' Ks';
+    }
+
+    function t(key) {
+      return I18N[lang][key] || I18N.en[key] || key;
+    }
+
+    /* ---------- 5. LANGUAGE TOGGLE ---------- */
+    function toggleLanguage() {
+      lang = lang === 'en' ? 'my' : 'en';
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      document.getElementById('langEn').className = lang === 'en' ? 'text-espresso font-bold' : 'text-espresso/45';
+      document.getElementById('langMy').className = lang === 'my' ? 'text-espresso font-bold' : 'text-espresso/45';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+
+      renderCategories();
+      renderMenu();
+    }
+
+    /* ---------- 6. CATEGORIES & MENU RENDER ---------- */
+    const CATEGORIES = [
+      { id: 'all', i18n: 'catAll' },
+      { id: 'signature', i18n: 'catSignature' },
+      { id: 'black', i18n: 'catBlack' },
+      { id: 'milk', i18n: 'catMilk' },
+    ];
+
+    function renderCategories() {
+      const wrap = document.getElementById('categoryTabs');
+      wrap.innerHTML = CATEGORIES.map((cat) => {
+        const active = activeCategory === cat.id;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.id}')"
+            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+              active
+                ? 'bg-espresso text-oat shadow-sm'
+                : 'bg-oat-light text-espresso/75 border border-espresso/12 hover:border-brass'
+            }"
+          >
+            ${t(cat.i18n)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menuGrid');
+      const items = activeCategory === 'all'
+        ? DRINKS
+        : DRINKS.filter((d) => d.category === activeCategory);
+
+      grid.innerHTML = items.map((drink) => `
+        <article
+          onclick="openDetailModal('${drink.id}')"
+          class="group cursor-pointer bg-oat-light rounded-3xl border border-espresso/10 hover:border-brass/70 overflow-hidden shadow-editorial hover:shadow-editorial-hover transition-all duration-300 flex flex-col"
+        >
+          <!-- Drink Photo (4:3) -->
+          <div class="relative aspect-[4/3] w-full bg-espresso overflow-hidden">
+            <img
+              src="${drink.image}"
+              alt="${drink.name}"
+              loading="lazy"
+              onerror="handleImageError(this, '${drink.id}')"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <!-- Top-Left Badges -->
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${
+                drink.category === 'signature'
+                  ? 'bg-terracotta/90 text-oat'
+                  : 'bg-espresso/80 text-oat'
+              }">
+                ${drink.badge[lang]}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md bg-oat/90 text-espresso">
+                ${drink.temp[lang]}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-display font-bold text-lg sm:text-xl text-espresso group-hover:text-terracotta transition-colors">
+                  ${drink.name}
+                </h2>
+                <span class="font-display font-bold text-base sm:text-lg text-terracotta shrink-0">
+                  ${formatKs(drink.price)}
+                </span>
+              </div>
+
+              <p class="text-xs sm:text-sm text-espresso/70 mt-2 leading-relaxed">
+                ${drink.desc[lang]}
+              </p>
+            </div>
+
+            <!-- Tasting Notes & Subtle Tap Cue -->
+            <div class="mt-4 pt-3.5 border-t border-espresso/10 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${drink.notes[lang]
+                  .map(
+                    (note) =>
+                      `<span class="px-2 py-0.5 rounded-lg bg-oat text-espresso/75 text-[11px] font-medium border border-espresso/8">${note}</span>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* ---------- 7. READ-ONLY DRINK DETAIL MODAL ---------- */
+    function openDetailModal(drinkId) {
+      const drink = DRINKS.find((d) => d.id === drinkId);
+      if (!drink) return;
+
+      // Photo
+      document.getElementById('detailPhotoWrap').innerHTML = `
+        <img
+          src="${drink.image}"
+          alt="${drink.name}"
+          onerror="handleImageError(this, '${drink.id}')"
+          class="w-full h-full object-cover"
+        />
+      `;
+
+      // Badges
+      document.getElementById('detailBadges').innerHTML = `
+        <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+          drink.category === 'signature' ? 'bg-terracotta text-oat' : 'bg-espresso text-oat'
+        }">${drink.badge[lang]}</span>
+      `;
+
+      document.getElementById('detailName').textContent = drink.name;
+      document.getElementById('detailTemp').textContent = drink.temp[lang];
+      document.getElementById('detailPrice').textContent = formatKs(drink.price);
+      document.getElementById('detailDesc').textContent = drink.desc[lang];
+
+      // Tasting notes
+      document.getElementById('detailNotes').innerHTML = drink.notes[lang]
+        .map(
+          (n) => `<span class="px-3 py-1 rounded-xl bg-oat border border-espresso/10 text-xs font-medium text-espresso">${n}</span>`
+        )
+        .join('');
+
+      // Visual Flavor Profile Meters
+      const meters = [
+        { label: t('meterRoast'), val: drink.profile.roast, color: 'bg-espresso' },
+        { label: t('meterSweet'), val: drink.profile.sweet, color: 'bg-terracotta' },
+        { label: t('meterCream'), val: drink.profile.cream, color: 'bg-brass' },
+      ];
+      document.getElementById('detailMeters').innerHTML = meters
+        .map(
+          (m) => `
+          <div>
+            <div class="flex justify-between text-xs font-medium text-espresso/80 mb-1">
+              <span>${m.label}</span>
+              <span class="text-espresso/55">${m.val}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-espresso/10 overflow-hidden">
+              <div class="h-full rounded-full ${m.color}" style="width: ${m.val}%"></div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /* ---------- 8. PRINTABLE TABLE QR MODAL ---------- */
+    function openQrModal() {
+      const input = document.getElementById('qrUrlInput');
+      if (!input.value) {
+        const currentUrl = window.location.href;
+        input.value = currentUrl.startsWith('http') ? currentUrl : 'https://san-coffee-stand.netlify.app';
+      }
+      generateQRCode(input.value);
+
+      const modal = document.getElementById('qrModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function generateQRCode(urlText) {
+      const container = document.getElementById('qrcodeContainer');
+      container.innerHTML = '';
+      const safeText = (urlText || '').trim() || 'https://san-coffee-stand.netlify.app';
+
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: safeText,
+          width: 176,
+          height: 176,
+          colorDark: '#1A120E',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M,
+        });
+      } else {
+        container.innerHTML = `<p class="text-xs text-espresso/60 p-4">QR generator loading...</p>`;
+      }
+    }
+
+    /* ---------- 9. INITIALIZE ---------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguage();
+    });
+  </script>
+</body>
+</html>
+```
